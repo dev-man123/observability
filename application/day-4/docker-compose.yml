@@ -1,0 +1,20 @@
+services:
+  jaeger:
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.9.0
+    ports:
+      - "16686:16686"   # Jaeger UI
+      - "4317:4317"     # OTLP gRPC
+      - "4318:4318"     # OTLP HTTP
+
+  service-b:
+    build: ./application/service-b
+    depends_on:
+      - jaeger
+
+  service-a:
+    build: ./application/service-a
+    ports:
+      - "8081:3001"
+    depends_on:
+      - jaeger
+      - service-b
